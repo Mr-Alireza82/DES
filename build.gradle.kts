@@ -5,7 +5,7 @@ plugins {
     `maven-publish`
 }
 
-group = "io.github.mr-alireza82"
+group = "io.github.mr-alireza82.des"
 version = "1.1.0"
 
 repositories {
