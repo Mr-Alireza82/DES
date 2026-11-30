@@ -97,7 +97,7 @@ A **block cipher** encrypts data in fixed-size pieces called **blocks**. DES is 
 
 Think of a machine with exactly 8 slots: you insert exactly 8 bytes, turn the handle, and get exactly 8 different-looking bytes out. Not 7, not 9.
 
-So how do you encrypt a 10-byte message? You first **pad** it to a multiple of 8 and then feed it block by block using a **mode of operation** (ECB, CBC, …). Padding and modes are built *around* DES; the [Retail MAC article](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm) shows both. This article is about what happens to **one** block.
+So how do you encrypt a 10-byte message? You first **pad** it to a multiple of 8 and then feed it block by block using a **mode of operation** (ECB, CBC, …). Padding and modes are built *around* DES; the [Retail MAC article](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md) shows both. This article is about what happens to **one** block.
 
 ---
 
@@ -708,7 +708,7 @@ Take the message `PAYMENT123` — 10 bytes: `50 41 59 4D 45 4E 54 31 32 33`. Tha
 When the data is already whole blocks, method 2 and PKCS #7 add a **full extra block** (`80 00 … 00` or `08 08 … 08`), so that the receiver always finds padding to remove. Method 1 adds nothing.
 
 > [!NOTE]
-> "Zero padding" *is* ISO 9797-1 method 1. The [Retail MAC](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm) and most ISO 8583 MACs use it; it is fine there because the MAC is only compared, never "decrypted back". For encrypting data you want back, use method 2 or PKCS #7. The padding method is part of the agreement between the two systems — both sides must use the same one.
+> "Zero padding" *is* ISO 9797-1 method 1. The [Retail MAC](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md) and most ISO 8583 MACs use it; it is fine there because the MAC is only compared, never "decrypted back". For encrypting data you want back, use method 2 or PKCS #7. The padding method is part of the agreement between the two systems — both sides must use the same one.
 
 ## 19. ECB — Every Block Alone
 
@@ -766,7 +766,7 @@ Every encrypted block now depends on **all** blocks before it. The same two PIN 
 | 1 | `5041594D454E5431` | `5041594D454E5431` | `355227E11D967D54` |
 | 2 | `3233000000000000` | `076127E11D967D54` | `775332C133888CD3` |
 
-These are exactly $H_1$ and $H_2$ of the [Retail MAC article](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm): its chaining phase **is** DES-CBC. The MAC only adds the final "decrypt with $K_2$, encrypt with $K_1$" on the last block.
+These are exactly $H_1$ and $H_2$ of the [Retail MAC article](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md): its chaining phase **is** DES-CBC. The MAC only adds the final "decrypt with $K_2$, encrypt with $K_1$" on the last block.
 
 ### Rules for the IV
 
@@ -800,12 +800,12 @@ byte[] field52 = pinBlocks.encrypt(tpk, clearPinBlock);  // ECB: no IV
 |---|---|---|
 | PIN encryption | TDES (TPK, PIN key) | The 8-byte PIN block, field 52 |
 | Key exchange | TDES (TMK / ZMK, key-encryption key) | Other keys, "key under key" |
-| Retail MAC (ANSI X9.19) | DES for each block, TDES finish | The MAC over a message *[[Retail MAC](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm)]* |
+| Retail MAC (ANSI X9.19) | DES for each block, TDES finish | The MAC over a message *[[Retail MAC](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md)]* |
 | DUKPT (ANSI X9.24, TDES variant) | TDES | A unique key per transaction |
 | EMV cryptograms (ARQC / ARPC) | TDES | Card-generated transaction proof |
 | Key check value | DES / TDES | Eight zero bytes ([§22](#22-key-check-value)) |
 
-The [Retail MAC](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm) example can be checked with this library: $E_{K_1}(5041594D454E5431)$ = `355227E11D967D54`, $E_{K_1}(076127E11D967D54)$ = `775332C133888CD3`, $D_{K_2}(775332C133888CD3)$ = `5686442BF278651D`, $E_{K_1}(5686442BF278651D)$ = `89FA1AAA2C6E27ED` — all part of the tests.
+The [Retail MAC](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md) example can be checked with this library: $E_{K_1}(5041594D454E5431)$ = `355227E11D967D54`, $E_{K_1}(076127E11D967D54)$ = `775332C133888CD3`, $D_{K_2}(775332C133888CD3)$ = `5686442BF278651D`, $E_{K_1}(5686442BF278651D)$ = `89FA1AAA2C6E27ED` — all part of the tests.
 
 ## 22. Key Check Value
 
@@ -990,7 +990,7 @@ steps.output();                                                     // "85E81354
 - **Triple DES** is DES three times, encrypt–decrypt–encrypt; the double-length form ($K_1 K_2 K_1$) carries most of today's payment keys.
 - Single DES is broken and Triple DES is deprecated, but both are still everywhere in payments: PIN blocks, key exchange, KCVs, the Retail MAC.
 
-With Base Conversion, XOR and DES in hand, every building block of the [ANSI X9.19 Retail MAC](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm) is now explained.
+With Base Conversion, XOR and DES in hand, every building block of the [ANSI X9.19 Retail MAC](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md) is now explained.
 
 ---
 
@@ -1009,7 +1009,8 @@ With Base Conversion, XOR and DES in hand, every building block of the [ANSI X9.
 
 - [Base Conversion — Bits, Bytes and the Four Number Bases](https://github.com/Mr-Alireza82/Base-Conversion)
 - [XOR — Exclusive OR](https://github.com/Mr-Alireza82/XOR)
-- [ANSI X9.19 — Retail MAC Algorithm](https://github.com/Mr-Alireza82/ANSI-X9.19-Retail-MAC-Algorithm)
+- [ANSI X9.19 — Retail MAC Algorithm](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.19-retail.md)
+- [ANSI X9.9 — Wholesale MAC Algorithm](https://github.com/Mr-Alireza82/MAC/blob/main/docs/ansi-x9.9-wholesale.md)
 - [MAC — Message Authentication Codes for Payment Systems](https://github.com/Mr-Alireza82/MAC) *(next)*
 
 ---
